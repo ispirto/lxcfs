@@ -926,6 +926,7 @@ static void usage(void)
 	lxcfs_info("  --enable-cgroup      Enable cgroup emulation code");
 	lxcfs_info("  --runtime-dir=DIR    Path to use as the runtime directory.");
 	lxcfs_info("                       Default is %s", DEFAULT_RUNTIME_PATH);
+	lxcfs_info("  --cpuinfo-override=FILE  Use FILE contents for /proc/cpuinfo instead of");
 	exit(EXIT_FAILURE);
 }
 
@@ -980,6 +981,7 @@ static const struct option long_options[] = {
 
 	{"pidfile",		required_argument,	0,	'p'	},
 	{"runtime-dir",		required_argument,	0,	  0	},
+	{"cpuinfo-override",	required_argument,	0,	  0	},
 	{								},
 };
 
@@ -1052,7 +1054,8 @@ int main(int argc, char *argv[])
 	opts->use_pidfd = false;
 	opts->use_cfs = false;
 	opts->psi_poll_on = false;
-	opts->version = 4;
+	opts->cpuinfo_override[0] = '\0';
+	opts->version = 5;
 
 	while ((c = getopt_long(argc, argv, "dulfhvso:p:", long_options, &idx)) != -1) {
 		switch (c) {
@@ -1067,7 +1070,10 @@ int main(int argc, char *argv[])
 				opts->psi_poll_on = true;
 			else if (strcmp(long_options[idx].name, "runtime-dir") == 0)
 				runtime_path_arg = optarg;
-			else
+			else if (strcmp(long_options[idx].name, "cpuinfo-override") == 0) {
+				strlcpy(opts->cpuinfo_override, optarg, sizeof(opts->cpuinfo_override));
+				lxcfs_info("cpuinfo override set to %s", opts->cpuinfo_override);
+			} else
 				usage();
 			break;
 		case 'd':

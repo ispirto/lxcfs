@@ -977,6 +977,10 @@ int proc_cpuinfo_read(char *buf, size_t size, off_t offset,
 		return total_len;
 	}
 
+	/* If a cpuinfo override file is configured, serve its contents directly. */
+	if (opts && opts->version >= 5 && opts->cpuinfo_override[0] != '\0')
+		return read_file_fuse(opts->cpuinfo_override, buf, size, d);
+
 	pid_t initpid = lookup_initpid_in_store(fc->pid);
 	if (initpid <= 1 || is_shared_pidns(initpid))
 		initpid = fc->pid;

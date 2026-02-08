@@ -146,6 +146,8 @@ struct lxcfs_opts {
 	char runtime_path[PATH_MAX];
 	bool zswap_off;
 	bool psi_poll_on;
+	// As of opts version 5.
+	char cpuinfo_override[PATH_MAX];
 };
 
 typedef enum lxcfs_opt_t {
